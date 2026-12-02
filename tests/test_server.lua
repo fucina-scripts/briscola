@@ -188,17 +188,42 @@ local p3 = last(3, 'briscola:state')[1]
 check(p3.paused and p3.view ~= nil and p3.message:find('pausa') ~= nil, 'pausa: il giocatore 3 vede la partita in pausa')
 fire(3, 'briscola:play', p3.view.hand[1].id)
 check(last(3, 'briscola:error')[1] == 'partita_in_pausa', 'pausa: non si gioca')
-positions[5] = vector3(0, 0, 1)
-fire(5, 'briscola:sit', 1, 1)
-check(last(5, 'briscola:seated') == nil, 'pausa: nessun altro può prendere il posto riservato')
 local tbl1 = last(3, 'briscola:tables')[1][1]
-check(tbl1.seats[1] == true, 'pausa: il posto risulta occupato per gli altri')
+check(tbl1.seats[1] == false and tbl1.pausedSeat == 1, 'pausa: il posto risulta libero e in pausa (si può risedere)')
+positions[5] = vector3(0, 0, 1)
+fire(5, 'briscola:sit', 1, 2)
+check(last(5, 'briscola:seated') == nil, 'pausa: non ci si siede sul posto dell\'altro giocatore')
 
 -- Torna al suo posto: la partita riprende
+local handBefore = p3.view.hand
 fire(1, 'briscola:sit', 1, 1)
 local back = last(1, 'briscola:state')[1]
 check(back.view ~= nil and #back.view.hand == 3 and not back.paused, 'ripresa: torna con la sua mano')
 check(back.message == 'Partita ripresa!', 'ripresa: messaggio')
+check(last(3, 'briscola:tables')[1][1].pausedSeat == nil, 'ripresa: il posto non è più in pausa')
+
+-- Si rialza e al suo posto si siede un altro: la partita continua con lui
+local myHand = {}
+for i, c in ipairs(back.view.hand) do myHand[i] = c.id end
+local myPoints = back.view.myPoints
+fire(1, 'briscola:leave')
+fire(5, 'briscola:sit', 1, 1)
+check(last(5, 'briscola:seated') ~= nil, 'cambio: un altro giocatore si siede al posto in pausa')
+local s5, s3 = last(5, 'briscola:state')[1], last(3, 'briscola:state')[1]
+local same = s5.view and #s5.view.hand == #myHand
+if same then for i, c in ipairs(s5.view.hand) do if c.id ~= myHand[i] then same = false end end end
+check(same and s5.view.myPoints == myPoints, 'cambio: eredita la mano e i punti di chi si è alzato')
+check(not s5.paused and not s3.paused, 'cambio: la partita non è più in pausa')
+check(s3.opponent == 'Giocatore5', 'cambio: l\'altro vede il nome del nuovo avversario')
+check(s3.message:find('Giocatore5') and s3.message:find('Giocatore1'), 'cambio: messaggio con chi entra e chi esce')
+local turnPlayer, turnView = 3, s3.view
+if s5.view.myTurn then turnPlayer, turnView = 5, s5.view end
+fire(turnPlayer, 'briscola:play', turnView.hand[1].id)
+check(#last(turnPlayer, 'briscola:state')[1].view.hand == 2, 'cambio: si continua a giocare')
+fire(5, 'briscola:leave')
+fire(3, 'briscola:leave')
+fire(1, 'briscola:sit', 1, 1)
+fire(3, 'briscola:sit', 1, 2)
 
 -- Si alzano tutti e due: annullata
 fire(1, 'briscola:leave')
@@ -246,10 +271,10 @@ check(st.view and not st.result and #st.view.hand == 3, 'bot: rivincita accettat
 fire(4, 'briscola:leave')
 check(last(4, 'briscola:left') ~= nil, 'bot: il giocatore si alza')
 local function seatsOf(id)
-    for _, tb in ipairs(last(4, 'briscola:tables')[1]) do if tb.id == id then return tb.seats end end
+    for _, tb in ipairs(last(4, 'briscola:tables')[1]) do if tb.id == id then return tb.seats, tb.pausedSeat end end
 end
-local sts = seatsOf(t2)
-check(sts[1] and sts[2], 'bot: in pausa il computer resta e il posto è riservato')
+local sts, pausedSeat = seatsOf(t2)
+check(sts[2] and pausedSeat == 1, 'bot: in pausa il computer resta e il posto è in pausa')
 runTimers()  -- scade il tempo della pausa
 sts = seatsOf(t2)
 check(not sts[1] and not sts[2], 'bot: finita la pausa il tavolo si libera')

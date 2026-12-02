@@ -66,11 +66,12 @@ end
 local function publicTables()
     local list = {}
     for id, t in pairs(tables) do
-        local r = t.reserved
+        -- Un posto in pausa (chi si è alzato a metà partita) risulta libero:
+        -- può tornare lui oppure sedersi un altro giocatore e continuare la partita
         list[#list + 1] = { id = id, coords = t.coords, seats = {
-            t.seats[1] ~= nil or (r ~= nil and r.seat == 1),
-            t.seats[2] ~= nil or (r ~= nil and r.seat == 2),
-        } }
+            t.seats[1] ~= nil,
+            t.seats[2] ~= nil,
+        }, pausedSeat = t.reserved and t.reserved.seat or nil }
     end
     return list
 end
@@ -278,7 +279,7 @@ RegisterNetEvent('briscola:sit', function(tableId, seat)
     if not t then return end
     if playerTable[src] then return end                 -- già seduto da un'altra parte
     local r = t.reserved
-    if t.seats[seat] or (r and r.seat == seat and r.player ~= src) or (r and r.player == src and r.seat ~= seat) then
+    if t.seats[seat] or (r and r.seat ~= seat) then
         TriggerClientEvent('briscola:error', src, 'posto_occupato')
         return
     end
@@ -288,11 +289,16 @@ RegisterNetEvent('briscola:sit', function(tableId, seat)
     playerTable[src] = { tableId = t.id, seat = seat }
     TriggerClientEvent('briscola:seated', src, t.id, seat)
 
-    -- Torna al suo posto durante la pausa: la partita riprende
-    if r and r.player == src then
+    -- Posto in pausa: torna chi si era alzato, oppure un altro prende il suo posto
+    if r then
         t.reserved = nil
+        if r.player == src then
+            sendState(t, { message = L('resumed') })
+        else
+            t.game:replacePlayer(r.player, src)
+            sendState(t, { message = L('replaced', nameOf(src), nameOf(r.player)) })
+        end
         broadcastTables()
-        sendState(t, { message = L('resumed') })
         scheduleBot(t, 1500)
         return
     end

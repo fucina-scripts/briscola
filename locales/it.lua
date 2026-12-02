@@ -7,7 +7,8 @@ Locales['it'] = {
     chat_prefix = 'Briscola',
     game_started = 'Partita iniziata! Inizia %s.',
     waiting = 'In attesa di un avversario...',
-    paused = '%s si è alzato: partita in pausa. Se ti alzi anche tu, la partita viene annullata.',
+    paused = '%s si è alzato: partita in pausa. Può tornare al suo posto, oppure può sedersi un altro giocatore e continuare. Se ti alzi anche tu, la partita viene annullata.',
+    replaced = '%s ha preso il posto di %s: la partita continua.',
     resumed = 'Partita ripresa!',
     opp_left = 'Il tuo avversario ha lasciato il tavolo.',
     opp_left_cancel = 'Il tuo avversario ha lasciato il tavolo. Partita annullata.',
@@ -24,6 +25,7 @@ Locales['it'] = {
 
     -- Client (testi nel mondo di gioco)
     prompt_sit = '[E] Gioca a briscola',
+    prompt_continue = '[E] Continua la partita',
     help_hidden = '~INPUT_VEH_HEADLIGHT~ torna alle carte~n~~INPUT_FRONTEND_PAUSE_ALTERNATE~ alzati dal tavolo',
 
     -- Schermata delle carte. {x} viene sostituito dal valore.
@@ -43,6 +45,7 @@ Locales['it'] = {
         card_title = '{rank} di {suit}',
         rank_1 = 'Asso', rank_8 = 'Fante', rank_9 = 'Cavallo', rank_10 = 'Re',
         suit_coppe = 'Coppe', suit_denari = 'Denari', suit_spade = 'Spade', suit_bastoni = 'Bastoni',
+        paused_title = 'Partita in pausa',
         result_won_title = 'Hai vinto!',
         result_won_sub = 'Grande partita, complimenti!',
         result_lost_title = 'Hai perso...',

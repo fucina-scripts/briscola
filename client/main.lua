@@ -292,7 +292,8 @@ CreateThread(function()
                         if math.abs(p.z - pos.z) > 2.5 then dist = 999.0 end
                         if dist < 10.0 then sleep = 0 end
                         if dist < Config.InteractDistance then
-                            drawText3D(pos.x, pos.y, pos.z + 1.0, L('prompt_sit'))
+                            local text = (t.pausedSeat == seat) and L('prompt_continue') or L('prompt_sit')
+                            drawText3D(pos.x, pos.y, pos.z + 1.0, text)
                             if IsControlJustReleased(0, 38) then
                                 TriggerServerEvent('briscola:sit', id, seat)
                             end

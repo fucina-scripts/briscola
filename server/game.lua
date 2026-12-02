@@ -77,6 +77,21 @@ function BriscolaGame.new(playerA, playerB, random)
     return self
 end
 
+-- Un altro giocatore prende il posto di chi si è alzato: eredita mano, prese e turno
+function BriscolaGame:replacePlayer(old, new)
+    if self.hands[old] == nil or self.hands[new] ~= nil or old == new then return false end
+    for i, p in ipairs(self.players) do
+        if p == old then self.players[i] = new end
+    end
+    self.hands[new], self.hands[old] = self.hands[old], nil
+    self.captured[new], self.captured[old] = self.captured[old], nil
+    for _, entry in ipairs(self.table) do
+        if entry.player == old then entry.player = new end
+    end
+    if self.turn == old then self.turn = new end
+    return true
+end
+
 function BriscolaGame:opponentOf(player)
     if player == self.players[1] then return self.players[2] end
     if player == self.players[2] then return self.players[1] end

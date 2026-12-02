@@ -7,7 +7,8 @@ Locales['en'] = {
     chat_prefix = 'Briscola',
     game_started = 'Game started! %s goes first.',
     waiting = 'Waiting for an opponent...',
-    paused = '%s stood up: game paused. If you stand up too, the game will be cancelled.',
+    paused = '%s stood up: game paused. They can come back, or another player can sit down and continue. If you stand up too, the game will be cancelled.',
+    replaced = '%s took the seat of %s: the game goes on.',
     resumed = 'Game resumed!',
     opp_left = 'Your opponent left the table.',
     opp_left_cancel = 'Your opponent left the table. Game cancelled.',
@@ -24,6 +25,7 @@ Locales['en'] = {
 
     -- Client (in-world texts)
     prompt_sit = '[E] Play Briscola',
+    prompt_continue = '[E] Continue the game',
     help_hidden = '~INPUT_VEH_HEADLIGHT~ back to your cards~n~~INPUT_FRONTEND_PAUSE_ALTERNATE~ leave the table',
 
     -- Card screen. {x} is replaced by the value.
@@ -43,6 +45,7 @@ Locales['en'] = {
         card_title = '{rank} of {suit}',
         rank_1 = 'Ace', rank_8 = 'Jack', rank_9 = 'Knight', rank_10 = 'King',
         suit_coppe = 'Cups', suit_denari = 'Coins', suit_spade = 'Swords', suit_bastoni = 'Clubs',
+        paused_title = 'Game paused',
         result_won_title = 'You won!',
         result_won_sub = 'Great game, well played!',
         result_lost_title = 'You lost...',

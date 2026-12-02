@@ -199,7 +199,7 @@ function render() {
     // La mia mano
     const myHand = el('my-hand');
     myHand.replaceChildren();
-    const canPlay = view && view.myTurn && !view.finished && !showingTrick;
+    const canPlay = view && view.myTurn && !view.finished && !showingTrick && !state.paused;
     if (view) {
         view.hand.forEach((card) => {
             const c = makeCard(card);
@@ -208,6 +208,17 @@ function render() {
             myHand.append(c);
         });
     }
+
+    // Pausa: l'avversario si è alzato
+    const paused = !!(state.paused && view && !state.result);
+    el('pause-banner').classList.toggle('hidden', !paused);
+    if (paused) {
+        el('pause-title').textContent = t('paused_title');
+        if (state.message) el('pause-text').textContent = state.message;
+    }
+
+    // Con un riquadro (pausa o fine partita) la riga di stato sotto è già scritta lì dentro
+    el('status').style.visibility = (paused || state.result) ? 'hidden' : '';
 
     // Stato
     renderResult(state.result);
@@ -467,6 +478,7 @@ window.addEventListener('message', (event) => {
             prevOppRematch = false;
             shownResultKey = null;
             el('result-banner').classList.add('hidden');
+            el('pause-banner').classList.add('hidden');
             state = null;
             showingTrick = false;
             clearTimeout(trickTimer);

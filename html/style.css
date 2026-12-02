@@ -243,3 +243,18 @@ button.accept { background: #ffd75a; color: #3a2a00; animation: pulse 1.1s ease-
 /* Pareggio */
 .result-banner.draw { background: rgba(19, 71, 38, 0.985); }
 .result-banner.draw .result-title { color: #e8f1ea; }
+
+/* ---- Pausa ---- */
+.pause-banner {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 64px;
+    border-radius: 14px 14px 0 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; padding: 0 40px; text-align: center;
+    background: rgba(10, 30, 18, 0.88);
+    z-index: 4;
+    animation: bannerIn 0.3s ease-out;
+}
+.pause-icon { font-size: 44px; line-height: 1; opacity: 0.9; }
+.pause-title { font-size: 30px; font-weight: 800; color: #f2f2f2; }
+.pause-text { font-size: 15px; max-width: 560px; opacity: 0.9; }
