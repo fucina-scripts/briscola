@@ -210,11 +210,23 @@ function render() {
     }
 
     // Stato
-    el('btn-rematch').classList.toggle('hidden', !state.result);
+    renderResult(state.result);
+    renderRematch(state);
     if (state.result) {
         const r = state.result;
-        const verdict = r.outcome === 'vinto' ? t('won') : r.outcome === 'perso' ? t('lost') : t('draw');
-        setStatus(t('final_score', { verdict, me: Number(r.myScore) || 0, opp: Number(r.oppScore) || 0 }));
+        const rm = state.rematch || {};
+        const oppName = state.opponent || '';
+        let note = '';
+        if (rm.opp && !rm.me) note = t('rematch_offer', { name: oppName });
+        else if (rm.me) note = t('rematch_wait', { name: oppName });
+        el('result-note').textContent = note;
+        el('result-note').classList.toggle('offer', !!rm.opp && !rm.me);
+        if (note) {
+            setStatus(note);
+        } else {
+            const verdict = r.outcome === 'vinto' ? t('won') : r.outcome === 'perso' ? t('lost') : t('draw');
+            setStatus(t('final_score', { verdict, me: Number(r.myScore) || 0, opp: Number(r.oppScore) || 0 }));
+        }
     } else if (state.paused && state.message) {
         setStatus(state.message);
     } else if (state.message && !view) {
@@ -225,6 +237,63 @@ function render() {
         setStatus(state.message || '');
     }
     renderMini();
+}
+
+// Schermata di fine partita: festa per chi vince, pioggia triste per chi perde
+let shownResultKey = null;
+function renderResult(res) {
+    const banner = el('result-banner');
+    if (!res) {
+        banner.classList.add('hidden');
+        shownResultKey = null;
+        return;
+    }
+    const kind = res.outcome === 'vinto' ? 'won' : res.outcome === 'perso' ? 'lost' : 'draw';
+    const me = Number(res.myScore) || 0;
+    const opp = Number(res.oppScore) || 0;
+    const key = kind + ':' + me + ':' + opp;
+    if (key === shownResultKey) return; // già mostrata: non ripetere l'animazione
+    shownResultKey = key;
+
+    banner.className = 'result-banner ' + kind;
+    el('result-emoji').textContent = kind === 'won' ? '🏆' : kind === 'lost' ? '😞' : '🤝';
+    el('result-title').textContent = t('result_' + kind + '_title');
+    el('result-score').textContent = t('result_score', { me, opp });
+    el('result-sub').textContent = t('result_' + kind + '_sub');
+
+    // Effetti: coriandoli colorati (vittoria) o gocce di pioggia (sconfitta)
+    const fx = el('result-fx');
+    fx.replaceChildren();
+    if (kind === 'won' || kind === 'lost') {
+        const colors = ['#ffd75a', '#ff6b6b', '#6bc5ff', '#7dff9a', '#ffffff', '#c58bff'];
+        const count = kind === 'won' ? 70 : 45;
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('span');
+            p.className = kind === 'won' ? 'confetto' : 'raindrop';
+            p.style.left = (Math.random() * 100) + '%';
+            p.style.animationDelay = (Math.random() * (kind === 'won' ? 1.2 : 2.5)) + 's';
+            p.style.animationDuration = (kind === 'won' ? 1.8 + Math.random() * 1.6 : 1.1 + Math.random() * 0.8) + 's';
+            if (kind === 'won') {
+                p.style.background = colors[i % colors.length];
+                p.style.transform = 'rotate(' + Math.floor(Math.random() * 360) + 'deg)';
+            }
+            fx.append(p);
+        }
+    }
+}
+
+// Pulsante rivincita: chiedi / accetta / in attesa
+function renderRematch(st) {
+    const btn = el('btn-rematch');
+    if (!st.result) {
+        btn.classList.add('hidden');
+        return;
+    }
+    const rm = st.rematch || {};
+    btn.classList.remove('hidden');
+    btn.classList.toggle('accept', !!rm.opp && !rm.me);
+    btn.disabled = !!rm.me;
+    btn.textContent = rm.me ? t('btn_rematch_wait') : rm.opp ? t('btn_rematch_accept') : t('btn_rematch');
 }
 
 function showLastTrick(trick, then) {
@@ -318,8 +387,17 @@ const Sound = (() => {
         turn: () => tone(660, 0, 0.35, 0.035),
         trickWon: () => { tone(523, 0, 0.3, 0.04); tone(659, 0.12, 0.4, 0.04); },
         trickLost: () => tone(392, 0, 0.35, 0.03),
-        gameWon: () => [523, 659, 784].forEach((f, i) => tone(f, i * 0.18, 0.6, 0.045)),
-        gameLost: () => [440, 349].forEach((f, i) => tone(f, i * 0.22, 0.6, 0.035)),
+        // Fanfara allegra che sale, poi accordo finale
+        gameWon: () => {
+            [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.35, 0.045));
+            [523, 659, 784].forEach((f) => tone(f, 0.6, 1.1, 0.03));
+        },
+        // "Trombone triste": quattro note che scendono, l'ultima lunga
+        gameLost: () => {
+            [392, 370, 349].forEach((f, i) => tone(f, i * 0.42, 0.4, 0.035));
+            tone(330, 1.26, 1.3, 0.035);
+        },
+        rematchOffer: () => { tone(784, 0, 0.12, 0.035); tone(988, 0.13, 0.25, 0.035); },
     };
 
     return {
@@ -335,13 +413,18 @@ const Sound = (() => {
 
 let prevTableCount = 0;
 let prevMyTurn = false;
+let prevHadResult = false;
+let prevOppRematch = false;
 
 // Suoni in base a cosa è cambiato nella partita
 function soundsForState(st) {
     if (!st) return;
     const view = st.view;
+    const oppRematch = !!(st.rematch && st.rematch.opp);
     if (st.result) {
-        Sound.play(st.result.outcome === 'vinto' ? 'gameWon' : 'gameLost');
+        // la musica di fine partita solo la prima volta, non a ogni aggiornamento
+        if (!prevHadResult) Sound.play(st.result.outcome === 'vinto' ? 'gameWon' : st.result.outcome === 'perso' ? 'gameLost' : 'turn');
+        else if (oppRematch && !prevOppRematch) Sound.play('rematchOffer');
     } else if (st.lastTrick) {
         Sound.play(st.lastTrick.iWon ? 'trickWon' : 'trickLost');
     } else if (view && view.table.length > prevTableCount && view.table.some((e) => !e.mine)) {
@@ -352,6 +435,8 @@ function soundsForState(st) {
     }
     prevTableCount = view ? view.table.length : 0;
     prevMyTurn = !!(view && view.myTurn);
+    prevHadResult = !!st.result;
+    prevOppRematch = oppRematch;
 }
 
 function updateSoundButton() {
@@ -378,6 +463,10 @@ window.addEventListener('message', (event) => {
             el('mini').classList.add('hidden');
             prevTableCount = 0;
             prevMyTurn = false;
+            prevHadResult = false;
+            prevOppRematch = false;
+            shownResultKey = null;
+            el('result-banner').classList.add('hidden');
             state = null;
             showingTrick = false;
             clearTimeout(trickTimer);

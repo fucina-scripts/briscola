@@ -158,7 +158,14 @@ check(r1.myScore == r2.oppScore, 'punteggi coerenti tra i due giocatori')
 
 -- Rivincita: serve il sì di entrambi, poi inizia l'altro
 fire(1, 'briscola:rematch')
-check(last(2, 'briscola:state')[1].message:find('rivincita') ~= nil, 'richiesta di rivincita comunicata')
+local s1, s2 = last(1, 'briscola:state')[1], last(2, 'briscola:state')[1]
+check(s2.rematch and s2.rematch.opp == true and s2.rematch.me == false, 'rivincita: l\'avversario vede la richiesta da accettare')
+check(s1.rematch and s1.rematch.me == true and s1.rematch.opp == false, 'rivincita: chi la chiede resta in attesa')
+check(s1.result ~= nil and s2.result ~= nil, 'rivincita: il risultato resta visibile a entrambi')
+check(s1.view.finished == true, 'rivincita: con un solo sì la partita non riparte')
+local before = #(inbox[1] or {}) + #(inbox[2] or {})
+fire(1, 'briscola:rematch')
+check(#(inbox[1] or {}) + #(inbox[2] or {}) == before, 'rivincita: chiederla due volte non fa niente')
 fire(2, 'briscola:rematch')
 check(last(2, 'briscola:state')[1].view.myTurn == true, 'nella rivincita inizia il giocatore 2')
 

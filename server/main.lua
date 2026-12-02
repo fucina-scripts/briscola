@@ -126,6 +126,24 @@ local function sendState(t, extra)
                 end
                 payload.message = extra.message
             end
+            -- A partita finita il risultato resta visibile (anche dopo una richiesta di rivincita)
+            local finalResult = (extra and extra.result) or (t.game and t.game.finished and t.result) or nil
+            if finalResult and not payload.result then
+                local outcome = 'pareggio'
+                if finalResult.winner == src then outcome = 'vinto'
+                elseif finalResult.winner ~= nil then outcome = 'perso' end
+                payload.result = {
+                    myScore = finalResult.scores[src],
+                    oppScore = finalResult.scores[opp],
+                    outcome = outcome,
+                }
+            end
+            if payload.result then
+                payload.rematch = {
+                    me = t.rematch[src] == true,
+                    opp = opp ~= nil and opp ~= BOT and t.rematch[opp] == true,
+                }
+            end
             payload.paused = t.reserved ~= nil
             TriggerClientEvent('briscola:state', src, payload)
         end
@@ -143,7 +161,8 @@ local function applyPlay(t, player, cardId)
     if res.trickComplete then
         extra = { trick = res.trick }
         if res.finished then
-            extra.result = t.game:result()
+            t.result = t.game:result()
+            extra.result = t.result
         end
     end
     sendState(t, extra)
@@ -168,6 +187,7 @@ local function startGame(t)
     local starter = t.seats[t.nextStarter]
     local other = t.seats[3 - t.nextStarter]
     t.game = BriscolaGame.new(starter, other)
+    t.result = nil
     t.rematch = {}
     t.nextStarter = 3 - t.nextStarter  -- la prossima partita inizia l'altro
     sendState(t, { message = L('game_started', nameOf(starter)) })
@@ -177,6 +197,7 @@ end
 -- Annulla la partita del tavolo: libera posti riservati e computer, avvisa chi resta
 local function cancelGame(t, message)
     t.game = nil
+    t.result = nil
     t.rematch = {}
     t.reserved = nil
     for seat = 1, 2 do
@@ -229,6 +250,7 @@ local function leaveTable(src, dropped)
         else
             if other == BOT then t.seats[3 - info.seat] = nil end
             t.game = nil
+            t.result = nil
             t.rematch = {}
             if t.seats[3 - info.seat] then
                 sendState(t, { message = L('opp_left') })
@@ -312,12 +334,14 @@ RegisterNetEvent('briscola:rematch', function()
     if not t or not t.seats[1] or not t.seats[2] then return end
     if t.game and not t.game.finished then return end
 
+    if t.rematch[src] then return end  -- già chiesta
     t.rematch[src] = true
     t.rematch[BOT] = true  -- il computer accetta sempre
     if t.rematch[t.seats[1]] and t.rematch[t.seats[2]] then
         startGame(t)
     else
-        sendState(t, { message = L('rematch_request', nameOf(src)) })
+        -- Ognuno vede il suo messaggio (attesa / accetta), costruito dalla schermata
+        sendState(t)
     end
 end)
 

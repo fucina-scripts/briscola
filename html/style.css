@@ -188,3 +188,58 @@ button.secondary:hover { background: #357549; }
 .mini-status { font-size: 14px; font-weight: 700; margin-top: 4px; min-height: 18px; }
 .mini-status.error { color: #ffb4a8; }
 .mini-hint { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+
+/* ---- Fine partita ---- */
+button:disabled { opacity: 0.6; cursor: default; }
+button.accept { background: #ffd75a; color: #3a2a00; animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+.result-banner {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 64px;
+    border-radius: 14px 14px 0 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px;
+    z-index: 5;
+    overflow: hidden;
+    text-align: center;
+    animation: bannerIn 0.45s ease-out;
+}
+@keyframes bannerIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+.result-fx { position: absolute; inset: 0; pointer-events: none; }
+.result-emoji { font-size: 64px; line-height: 1; position: relative; }
+.result-title { font-size: 44px; font-weight: 800; position: relative; }
+.result-score { font-size: 22px; font-weight: 700; position: relative; }
+.result-sub { font-size: 15px; opacity: 0.85; position: relative; }
+.result-note { font-size: 15px; font-weight: 700; margin-top: 10px; padding: 0 20px; position: relative; min-height: 20px; color: #f2f2f2; }
+.result-note.offer { color: #ffd75a; }
+
+/* Vittoria: oro, luce, coppa che salta, coriandoli */
+.result-banner.won { background: radial-gradient(circle at 50% 40%, rgba(255, 215, 90, 0.45) 0%, rgba(19, 71, 38, 0.985) 65%); }
+.result-banner.won .result-title { color: #ffd75a; text-shadow: 0 0 18px rgba(255, 215, 90, 0.8), 0 2px 0 #7a5a00; }
+.result-banner.won .result-emoji { animation: hop 0.9s ease-in-out infinite; }
+@keyframes hop { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-14px) rotate(6deg); } }
+.confetto {
+    position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px;
+    animation-name: confettiFall; animation-timing-function: linear; animation-iteration-count: 2; animation-fill-mode: both;
+}
+@keyframes confettiFall {
+    from { top: -12px; }
+    to { top: 105%; margin-left: 40px; transform: rotate(720deg); }
+}
+
+/* Sconfitta: grigio-blu, faccina che scende piano, pioggia */
+.result-banner.lost { background: linear-gradient(180deg, rgba(28, 34, 46, 0.985) 0%, rgba(18, 26, 36, 0.985) 100%); color: #aebbd0; }
+.result-banner.lost .result-title { color: #8fa1bb; }
+.result-banner.lost .result-emoji { animation: sink 2.2s ease-in-out infinite; filter: grayscale(0.4); }
+@keyframes sink { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(6px) rotate(-8deg); } }
+.raindrop {
+    position: absolute; top: -20px; width: 2px; height: 16px; border-radius: 1px;
+    background: linear-gradient(180deg, rgba(150, 180, 220, 0), rgba(150, 180, 220, 0.7));
+    animation-name: rainFall; animation-timing-function: linear; animation-iteration-count: infinite; animation-fill-mode: both;
+}
+@keyframes rainFall { from { top: -20px; } to { top: 105%; } }
+
+/* Pareggio */
+.result-banner.draw { background: rgba(19, 71, 38, 0.985); }
+.result-banner.draw .result-title { color: #e8f1ea; }
