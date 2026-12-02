@@ -39,6 +39,8 @@ A standalone **Briscola** card table for FiveM: walk up to a table, sit down and
 | `Config.Tables` | Fixed tables, e.g. `{ coords = vector4(x, y, z, heading) }` |
 | `Config.TableModel`, `Config.ChairModel` | Props used for the table and chairs |
 | `Config.PauseTimeout` | Seconds before a paused game is cancelled |
+| `Config.MaxTables` | Maximum number of tables on the server (default 15) |
+| `Config.EmptyTableTimeout` | Tables created with `/briscola_crea` disappear after this many seconds empty (default 60). Set `0` to keep them, e.g. for a tournament |
 | `Config.DevMode` | **Keep `false` on real servers** (lets everyone use admin commands) |
 
 ## Commands

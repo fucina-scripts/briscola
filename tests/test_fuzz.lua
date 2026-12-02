@@ -58,6 +58,7 @@ local realPrint = print
 print = function() end
 
 dofile('config.lua')
+Config.EmptyTableTimeout = 0
 dofile('locales/it.lua')
 dofile('locales/en.lua')
 dofile('shared/locale.lua')

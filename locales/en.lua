@@ -17,6 +17,7 @@ Locales['en'] = {
     sit_first = 'Sit down at a table first.',
     no_perm_create = 'You do not have permission to create tables.',
     no_perm_remove = 'You do not have permission to remove tables.',
+    too_many_tables = 'There are already %d tables: that is the limit (Config.MaxTables).',
     table_created = 'Table created and saved.',
     table_removed = 'Table removed.',
     no_table_near = 'No table nearby (get within 3 meters).',

@@ -17,6 +17,7 @@ Locales['it'] = {
     sit_first = 'Prima siediti a un tavolo.',
     no_perm_create = 'Non hai il permesso per creare tavoli.',
     no_perm_remove = 'Non hai il permesso per rimuovere tavoli.',
+    too_many_tables = 'Ci sono già %d tavoli: è il massimo (Config.MaxTables).',
     table_created = 'Tavolo creato e salvato.',
     table_removed = 'Tavolo rimosso.',
     no_table_near = 'Nessun tavolo vicino (avvicinati a meno di 3 metri).',

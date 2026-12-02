@@ -38,6 +38,13 @@ Config.StandUpDistance = 1.0       -- quanto dietro la sedia ti ritrovi quando t
 Config.InteractDistance = 1.6   -- quanto vicino alla sedia per vedere "[E]"
 Config.MaxSitDistance = 4.0     -- controllo lato server: oltre questa distanza non ti siedi
 
+-- Numero massimo di tavoli sul server (quelli del config + quelli creati con /briscola_crea)
+Config.MaxTables = 15
+
+-- I tavoli creati con /briscola_crea spariscono dopo questi secondi VUOTI (nessuno seduto).
+-- Durante una partita non spariscono mai. 0 = restano per sempre (es. per un torneo).
+Config.EmptyTableTimeout = 60
+
 -- Se un giocatore si alza a metà partita, la partita va in pausa e il suo posto resta riservato.
 -- Dopo questi secondi senza che torni, la partita viene annullata (0 = nessun limite).
 Config.PauseTimeout = 180

@@ -33,6 +33,32 @@ local function saveTables()
     SaveResourceFile(GetCurrentResourceName(), SAVE_FILE, json.encode(list), -1)
 end
 
+local removeTable  -- definita più sotto
+
+local function tableCount()
+    local n = 0
+    for _ in pairs(tables) do n = n + 1 end
+    return n
+end
+
+local function isEmpty(t)
+    return t.seats[1] == nil and t.seats[2] == nil and t.reserved == nil
+end
+
+-- Un tavolo creato con /briscola_crea rimasto vuoto sparisce dopo Config.EmptyTableTimeout secondi
+local function checkEmpty(t)
+    local timeout = tonumber(Config.EmptyTableTimeout) or 0
+    if timeout <= 0 or not t.persistent or not isEmpty(t) or t.emptySince then return end
+    local stamp = {}
+    t.emptySince = stamp
+    SetTimeout(timeout * 1000, function()
+        if tables[t.id] == t and t.emptySince == stamp and isEmpty(t) then
+            removeTable(t)
+            print(('[briscola] tavolo %d rimosso perché vuoto da %d secondi'):format(t.id, timeout))
+        end
+    end)
+end
+
 local function loadTables()
     local raw = LoadResourceFile(GetCurrentResourceName(), SAVE_FILE)
     if not raw or raw == '' then return end
@@ -43,7 +69,9 @@ local function loadTables()
     end
     for _, c in ipairs(list) do
         if tonumber(c.x) and tonumber(c.y) and tonumber(c.z) and tonumber(c.h) then
-            addTable(vector4(c.x + 0.0, c.y + 0.0, c.z + 0.0, c.h + 0.0), true)
+            if tableCount() >= (Config.MaxTables or 15) then break end
+            local id = addTable(vector4(c.x + 0.0, c.y + 0.0, c.z + 0.0, c.h + 0.0), true)
+            checkEmpty(tables[id])
         end
     end
 end
@@ -78,6 +106,12 @@ end
 
 local function broadcastTables()
     TriggerClientEvent('briscola:tables', -1, publicTables())
+end
+
+removeTable = function(t)
+    tables[t.id] = nil
+    if t.persistent then saveTables() end
+    broadcastTables()
 end
 
 local function tooFast(src)
@@ -205,6 +239,7 @@ local function cancelGame(t, message)
         if t.seats[seat] == BOT then t.seats[seat] = nil end
     end
     if message then sendState(t, { message = message }) end
+    checkEmpty(t)
     broadcastTables()
 end
 
@@ -258,6 +293,7 @@ local function leaveTable(src, dropped)
             end
             broadcastTables()
         end
+        checkEmpty(t)
     end
 
     if not dropped then
@@ -286,6 +322,7 @@ RegisterNetEvent('briscola:sit', function(tableId, seat)
     if not isNearTable(src, t) then return end          -- troppo lontano: richiesta falsa
 
     t.seats[seat] = src
+    t.emptySince = nil  -- qualcuno è seduto: il tavolo non sparisce
     playerTable[src] = { tableId = t.id, seat = seat }
     TriggerClientEvent('briscola:seated', src, t.id, seat)
 
@@ -394,7 +431,12 @@ RegisterCommand('briscola_crea', function(src)
     local rad = math.rad(h)
     local x = p.x - math.sin(rad) * 1.5
     local y = p.y + math.cos(rad) * 1.5
-    addTable(vector4(x, y, p.z - 1.0, h), true)
+    if tableCount() >= (Config.MaxTables or 15) then
+        chatTo(src, L('too_many_tables', Config.MaxTables or 15))
+        return
+    end
+    local newId = addTable(vector4(x, y, p.z - 1.0, h), true)
+    checkEmpty(tables[newId])
     saveTables()
     broadcastTables()
     chatTo(src, L('table_created'))
@@ -425,8 +467,6 @@ RegisterCommand('briscola_rimuovi', function(src)
         chatTo(src, L('table_in_config'))
         return
     end
-    tables[nearest.id] = nil
-    saveTables()
-    broadcastTables()
+    removeTable(nearest)
     chatTo(src, L('table_removed'))
 end, false)
