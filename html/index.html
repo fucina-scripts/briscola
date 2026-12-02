@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Briscola</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="panel" id="panel">
+            <div class="row top">
+                <div class="player-name" id="opponent-name"></div>
+                <div class="hand opponent" id="opponent-hand"></div>
+            </div>
+
+            <div class="row middle">
+                <div class="deck-area">
+                    <div class="deck" id="deck"></div>
+                    <div class="label" id="deck-count"></div>
+                    <div class="label" id="trump-label"></div>
+                </div>
+                <div class="table-area" id="table-area"></div>
+            </div>
+
+            <div class="status" id="status"></div>
+
+            <div class="row bottom">
+                <div class="me-info">
+                    <div class="player-name" id="my-name"></div>
+                    <div class="my-points" id="my-points"></div>
+                </div>
+                <div class="hand mine" id="my-hand"></div>
+            </div>
+
+            <div class="buttons">
+                <button id="btn-rules" class="secondary" data-i18n="btn_rules">Regole</button>
+                <button id="btn-sound" class="secondary sound">🔊 Suoni</button>
+                <button id="btn-rematch" class="hidden" data-i18n="btn_rematch">Rivincita</button>
+                <button id="btn-hide" data-i18n="btn_hide">Nascondi carte (H)</button>
+                <button id="btn-leave" data-i18n="btn_leave">Lascia il tavolo (ESC)</button>
+            </div>
+
+            <div class="rules hidden" id="rules">
+                <div class="rules-box">
+                    <div id="rules-content">
+                    <h2>Briscola: come si gioca</h2>
+                    <p><b>Obiettivo:</b> fare più di <b>60 punti</b> (in tutto ce ne sono 120).</p>
+                    <ul>
+                        <li>Hai <b>3 carte</b>. La carta scoperta sotto il mazzo indica il seme di <b>briscola</b>.</li>
+                        <li>Si gioca una carta a testa. <b>Prende</b> la briscola più alta; se non ci sono briscole, la carta più alta del <b>seme giocato per primo</b>.</li>
+                        <li>Se rispondi con un altro seme (non briscola), prende chi ha iniziato.</li>
+                        <li>Chi prende <b>pesca per primo</b> e gioca la mano successiva.</li>
+                    </ul>
+                    <table>
+                        <tr><th>Carta</th><td>Asso</td><td>Tre</td><td>Re (10)</td><td>Cavallo (9)</td><td>Fante (8)</td><td>Altre</td></tr>
+                        <tr><th>Punti</th><td>11</td><td>10</td><td>4</td><td>3</td><td>2</td><td>0</td></tr>
+                    </table>
+                    <p class="small"><b>Forza:</b> Asso &gt; 3 &gt; Re &gt; Cavallo &gt; Fante &gt; 7 &gt; 6 &gt; 5 &gt; 4 &gt; 2</p>
+                    <p class="small"><b>Comandi:</b> clic su una carta per giocarla · <b>H</b> nascondi le carte · <b>ESC</b> alzati · <b>/briscola_bot</b> gioca contro il computer</p>
+                    </div>
+                    <button id="btn-rules-close" data-i18n="btn_rules_close">Ho capito</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="mini" class="minibar hidden">
+        <div class="mini-row">
+            <div class="mini-block">
+                <div class="mini-label" data-i18n="mini_trump">Briscola</div>
+                <div class="mini-cards" id="mini-trump"></div>
+            </div>
+            <div class="mini-block">
+                <div class="mini-label" data-i18n="mini_table">Tavolo</div>
+                <div class="mini-cards" id="mini-table"></div>
+            </div>
+            <div class="mini-block">
+                <div class="mini-label"><span data-i18n="mini_hand">La tua mano</span> <span id="mini-points"></span></div>
+                <div class="mini-cards" id="mini-hand"></div>
+            </div>
+        </div>
+        <div class="mini-status" id="mini-status"></div>
+        <div class="mini-hint" data-i18n="mini_hint">H = torna alle carte · ESC = alzati</div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
