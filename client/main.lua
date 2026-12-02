@@ -277,32 +277,56 @@ RegisterNUICallback('rematch', function(_, cb)
     cb('ok')
 end)
 
--- Vicino a una sedia libera: mostra "[E]" e permette di sedersi
+-- Vicino a una sedia libera: mostra "[E]" e permette di sedersi.
+-- Per non pesare sul PC: un controllo "lento" (3 volte al secondo) cerca la sedia libera più vicina;
+-- il controllo a ogni fotogramma parte solo quando sei a un passo da quella sedia.
+local nearbySeat = nil   -- { id, seat, pos, text }
+
 CreateThread(function()
     while true do
-        local sleep = 500
+        local found, best = nil, Config.InteractDistance + 1.5
         if not seated then
             local p = GetEntityCoords(PlayerPedId())
             for id, t in pairs(tables) do
-                for seat = 1, 2 do
-                    if not t.seats[seat] then
-                        local pos = Config.SeatPosition(t.coords, seat, t.seatOffset)
-                        -- distanza in piano (il giocatore è ~1 m più in alto del pavimento)
-                        local dist = math.sqrt((p.x - pos.x) ^ 2 + (p.y - pos.y) ^ 2)
-                        if math.abs(p.z - pos.z) > 2.5 then dist = 999.0 end
-                        if dist < 10.0 then sleep = 0 end
-                        if dist < Config.InteractDistance then
-                            local text = (t.pausedSeat == seat) and L('prompt_continue') or L('prompt_sit')
-                            drawText3D(pos.x, pos.y, pos.z + 1.0, text)
-                            if IsControlJustReleased(0, 38) then
-                                TriggerServerEvent('briscola:sit', id, seat)
+                -- prima un controllo grossolano sul tavolo, poi le due sedie
+                local dt = math.abs(p.x - t.coords.x) + math.abs(p.y - t.coords.y)
+                if dt < 8.0 then
+                    for seat = 1, 2 do
+                        if not t.seats[seat] then
+                            local pos = Config.SeatPosition(t.coords, seat, t.seatOffset)
+                            -- distanza in piano (il giocatore è ~1 m più in alto del pavimento)
+                            local dist = math.sqrt((p.x - pos.x) ^ 2 + (p.y - pos.y) ^ 2)
+                            if math.abs(p.z - pos.z) <= 2.5 and dist < best then
+                                best = dist
+                                found = { id = id, seat = seat, pos = pos,
+                                    text = (t.pausedSeat == seat) and L('prompt_continue') or L('prompt_sit') }
                             end
                         end
                     end
                 end
             end
         end
-        Wait(sleep)
+        nearbySeat = found
+        Wait(300)
+    end
+end)
+
+CreateThread(function()
+    while true do
+        local s = nearbySeat
+        if s and not seated then
+            local p = GetEntityCoords(PlayerPedId())
+            local dist = math.sqrt((p.x - s.pos.x) ^ 2 + (p.y - s.pos.y) ^ 2)
+            if dist < Config.InteractDistance then
+                drawText3D(s.pos.x, s.pos.y, s.pos.z + 1.0, s.text)
+                if IsControlJustReleased(0, 38) then
+                    TriggerServerEvent('briscola:sit', s.id, s.seat)
+                end
+            end
+            Wait(0)
+        else
+            Wait(250)
+        end
     end
 end)
 
