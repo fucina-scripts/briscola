@@ -372,6 +372,11 @@ RegisterCommand('briscola_bot', function(src)
     local t = tables[info.tableId]
     local free = 3 - info.seat
     if not t or t.seats[free] then return end
+    -- Partita in pausa: quel posto aspetta chi si è alzato (o un nuovo giocatore), non il computer
+    if t.reserved then
+        chatTo(src, L('table_in_use'))
+        return
+    end
     t.seats[free] = BOT
     broadcastTables()
     startGame(t)

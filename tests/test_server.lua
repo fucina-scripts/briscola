@@ -193,6 +193,9 @@ check(tbl1.seats[1] == false and tbl1.pausedSeat == 1, 'pausa: il posto risulta 
 positions[5] = vector3(0, 0, 1)
 fire(5, 'briscola:sit', 1, 2)
 check(last(5, 'briscola:seated') == nil, 'pausa: non ci si siede sul posto dell\'altro giocatore')
+source = 3
+commands['briscola_bot'](3)
+check(last(3, 'briscola:state')[1].paused == true, 'pausa: /briscola_bot non mette il computer al posto in pausa')
 
 -- Torna al suo posto: la partita riprende
 local handBefore = p3.view.hand
