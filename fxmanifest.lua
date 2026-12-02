@@ -5,7 +5,7 @@ lua54 'yes'
 name 'briscola'
 author 'Fucina'
 description 'Tavolo di briscola per FiveM (standalone)'
-version '0.1.0'
+version '1.0.0'
 
 shared_scripts {
     'config.lua',

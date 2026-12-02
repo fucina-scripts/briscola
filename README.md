@@ -1,5 +1,7 @@
 # Briscola for FiveM — by Fucina
 
+![Briscola table on the Del Perro pier](docs/cover.jpg)
+
 A standalone **Briscola** card table for FiveM: walk up to a table, sit down and play the classic Italian card game against another player or against the computer.
 
 *Italiano più sotto.*
@@ -15,6 +17,10 @@ A standalone **Briscola** card table for FiveM: walk up to a table, sit down and
 - Italian and English included, easy to add more languages
 - Server-authoritative: the server checks every move, and each player only receives their own cards
 - No framework needed (works with ESX, QBCore, QBox or none)
+
+| Playing | Rules |
+|---|---|
+| ![Game panel](docs/gameplay.jpg) | ![Rules screen](docs/rules.jpg) |
 
 ## Requirements
 - A FiveM server (FXServer) with OneSync enabled (default on recent servers)
